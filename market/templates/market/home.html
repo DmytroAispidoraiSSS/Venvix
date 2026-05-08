@@ -21,4 +21,51 @@
         </div>
     </div>
 </section>
+
+<section class="products-section">
+    <div class="container">
+        <div class="section-top">
+            <span class="mini-label">LATEST PRODUCTS</span>
+            <h2>Energy Drinks From Database</h2>
+            <p>These products are loaded directly from your admin panel and database.</p>
+        </div>
+
+        <div class="product-grid">
+            {% for product in products %}
+                <article class="product-card">
+                    <div class="product-image-placeholder">
+                        {% if product.image %}
+                            <img src="{{ product.image.url }}" alt="{{ product.name }}" class="product-image">
+                        {% else %}
+                            <span>No image</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="product-card-content">
+                        <div class="product-card-top">
+                            <span class="product-category">{{ product.category.name }}</span>
+                            <span class="product-price">${{ product.price }}</span>
+                        </div>
+
+                        <h3>{{ product.name }}</h3>
+
+                        <p>
+                            {% if product.description %}
+                                {{ product.description|truncatechars:110 }}
+                            {% else %}
+                                No description yet.
+                            {% endif %}
+                        </p>
+
+                        <a href="{% url 'category' product.category.id %}" class="secondary-btn small-btn">Open category</a>
+                    </div>
+                </article>
+            {% empty %}
+                <div class="empty-box">
+                    No products yet. Add some through the admin panel.
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
 {% endblock %}

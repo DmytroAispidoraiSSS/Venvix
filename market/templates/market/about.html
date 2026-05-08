@@ -7,6 +7,11 @@
         <h1>{{ about_title }}</h1>
         <p>{{ about_text }}</p>
 
+        <p>
+            This page is rendered with context from Django views, while the header,
+            footer, and category navigation are shared through the base template.
+        </p>
+
         <a href="{% url 'home' %}" class="primary-btn">Back to home</a>
     </div>
 </section>
