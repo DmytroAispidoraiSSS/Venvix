@@ -1,0 +1,57 @@
+{% extends 'market/base.html' %}
+
+{% block content %}
+<section class="page-section">
+    <div class="container catalog-card">
+        <div class="section-top">
+            <span class="mini-label">CATEGORY PAGE</span>
+            <h1>{{ catalog_title }}</h1>
+            <p>{{ catalog_text }}</p>
+        </div>
+
+        <div class="product-grid">
+            {% for product in products %}
+                <article class="product-card">
+                    <div class="product-image-placeholder">
+                        {% if product.image %}
+                            <img src="{{ product.image.url }}" alt="{{ product.name }}" class="product-image">
+                        {% else %}
+                            <span>No image</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="product-card-content">
+                        <div class="product-card-top">
+                            <span class="product-category">{{ product.category.name }}</span>
+                            <span class="product-price">${{ product.price }}</span>
+                        </div>
+
+                        <h3>{{ product.name }}</h3>
+
+                        <p>
+                            {% if product.description %}
+                                {{ product.description|truncatechars:120 }}
+                            {% else %}
+                                No description yet.
+                            {% endif %}
+                        </p>
+
+                        <div class="product-meta-line">
+                            <span>Volume: {{ product.volume|default:"Not specified" }}</span>
+                        </div>
+
+                        <div class="product-card-actions">
+                            <a href="{% url 'product' product.id %}" class="secondary-btn small-btn">View product</a>
+                            <a href="{% url 'add_to_cart' product.id %}" class="primary-btn small-btn">Buy</a>
+                        </div>
+                    </div>
+                </article>
+            {% empty %}
+                <div class="empty-box">
+                    No products found in this category.
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

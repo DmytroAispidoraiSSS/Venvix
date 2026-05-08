@@ -1,0 +1,178 @@
+{% extends 'market/base.html' %}
+
+{% block content %}
+<section class="page-section">
+    <div class="container product-detail-card">
+        <div class="product-detail-grid">
+            <div class="product-detail-image-wrap">
+                {% if product.image %}
+                    <img src="{{ product.image.url }}" alt="{{ product.name }}" class="product-detail-image">
+                {% else %}
+                    <div class="product-image-placeholder product-detail-no-image">
+                        <span>No image</span>
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="product-detail-info">
+                <span class="mini-label">PRODUCT PAGE</span>
+                <h1>{{ product.name }}</h1>
+
+                <div class="product-detail-topline">
+                    <span class="product-category">{{ product.category.name }}</span>
+                    <span class="product-price big-price">${{ product.price }}</span>
+                </div>
+
+                <p class="product-detail-description">
+                    {% if product.description %}
+                        {{ product.description }}
+                    {% else %}
+                        No description yet.
+                    {% endif %}
+                </p>
+
+                <div class="product-detail-meta-grid">
+                    <div class="detail-box">
+                        <span class="detail-label">Volume</span>
+                        <span class="detail-value">{{ product.volume|default:"Not specified" }}</span>
+                    </div>
+
+                    <div class="detail-box">
+                        <span class="detail-label">Category</span>
+                        <span class="detail-value">{{ product.category.name }}</span>
+                    </div>
+
+                    <div class="detail-box">
+                        <span class="detail-label">Average rating</span>
+                        <span class="detail-value">
+                            {% if average_rating %}
+                                {{ average_rating }}/5
+                            {% else %}
+                                No rating yet
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+
+                <div class="flavor-tags-row">
+                    {% for tag in product.flavor_tags.all %}
+                        <span class="flavor-tag">{{ tag.name }}</span>
+                    {% empty %}
+                        <span class="flavor-tag">No flavor tags</span>
+                    {% endfor %}
+                </div>
+
+                <div class="product-detail-actions">
+                    <a href="{% url 'category' product.category.id %}" class="secondary-btn">Back to category</a>
+                    <a href="{% url 'add_to_cart' product.id %}" class="primary-btn">Buy</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="page-section">
+    <div class="container catalog-card">
+        <div class="section-top">
+            <span class="mini-label">REVIEWS</span>
+            <h2>Product Rating</h2>
+            <p>Only customers who purchased this product can leave one review.</p>
+        </div>
+
+        {% if can_review %}
+            <div class="review-form-card">
+                <form method="post" class="review-form">
+                    {% csrf_token %}
+
+                    <label for="author_name">Your name</label>
+                    <input type="text" id="author_name" name="author_name" required>
+
+                    <label for="rating">Rating</label>
+                    <select id="rating" name="rating" required>
+                        <option value="5">5 - Excellent</option>
+                        <option value="4">4 - Good</option>
+                        <option value="3">3 - Normal</option>
+                        <option value="2">2 - Weak</option>
+                        <option value="1">1 - Bad</option>
+                    </select>
+
+                    <label for="text">Review text</label>
+                    <textarea id="text" name="text" rows="4" placeholder="Write your opinion..."></textarea>
+
+                    <button type="submit" class="primary-btn">Submit review</button>
+                </form>
+            </div>
+        {% else %}
+            <div class="empty-box">
+                {% if has_already_reviewed %}
+                    You have already left a review for this product.
+                {% elif has_purchased_product %}
+                    Review is not available right now.
+                {% else %}
+                    You can leave a review only after purchasing this product.
+                {% endif %}
+            </div>
+        {% endif %}
+
+        <div class="review-list">
+            {% for review in reviews %}
+                <article class="review-card">
+                    <div class="review-card-top">
+                        <strong>{{ review.author_name }}</strong>
+                        <span>{{ review.rating }}/5</span>
+                    </div>
+                    <p class="review-date">{{ review.created_at|date:"d.m.Y H:i" }}</p>
+                    <p>{{ review.text|default:"No text review." }}</p>
+                </article>
+            {% empty %}
+                <div class="empty-box">
+                    No reviews yet.
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="products-section">
+    <div class="container">
+        <div class="section-top">
+            <span class="mini-label">RELATED PRODUCTS</span>
+            <h2>More Drinks From This Category</h2>
+            <p>These products belong to the same category as the selected drink.</p>
+        </div>
+
+        <div class="product-grid">
+            {% for item in related_products %}
+                <article class="product-card">
+                    <div class="product-image-placeholder">
+                        {% if item.image %}
+                            <img src="{{ item.image.url }}" alt="{{ item.name }}" class="product-image">
+                        {% else %}
+                            <span>No image</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="product-card-content">
+                        <div class="product-card-top">
+                            <span class="product-category">{{ item.category.name }}</span>
+                            <span class="product-price">${{ item.price }}</span>
+                        </div>
+
+                        <h3>{{ item.name }}</h3>
+                        <p>{{ item.description|default:"No description yet."|truncatechars:110 }}</p>
+
+                        <div class="product-card-actions">
+                            <a href="{% url 'product' item.id %}" class="secondary-btn small-btn">View product</a>
+                            <a href="{% url 'add_to_cart' item.id %}" class="primary-btn small-btn">Buy</a>
+                        </div>
+                    </div>
+                </article>
+            {% empty %}
+                <div class="empty-box">
+                    No related products yet.
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends 'market/base.html' %}
+
+{% block content %}
+<section class="page-section">
+    <div class="container catalog-card">
+        <div class="section-top">
+            <span class="mini-label">CART PAGE</span>
+            <h1>Your Cart</h1>
+            <p>Here you can review selected drinks before checkout.</p>
+        </div>
+
+        {% if cart_items %}
+            <div class="cart-list">
+                {% for item in cart_items %}
+                    <article class="cart-item-card">
+                        <div class="cart-item-image-wrap">
+                            {% if item.product.image %}
+                                <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" class="product-image">
+                            {% else %}
+                                <div class="product-image-placeholder"><span>No image</span></div>
+                            {% endif %}
+                        </div>
+
+                        <div class="cart-item-content">
+                            <h3>{{ item.product.name }}</h3>
+                            <p>{{ item.product.description|default:"Product description is not available yet."|truncatechars:150 }}</p>
+
+                            <div class="cart-item-bottom">
+                                <div class="cart-qty-controls">
+                                    <a href="{% url 'update_cart_quantity' item.product.id 'decrease' %}" class="qty-btn">−</a>
+                                    <span>{{ item.quantity }}</span>
+                                    <a href="{% url 'update_cart_quantity' item.product.id 'increase' %}" class="qty-btn">+</a>
+                                </div>
+
+                                <div class="cart-item-price-block">
+                                    <span>${{ item.item_total }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+
+            <div class="cart-summary-box">
+                <h2>Total: ${{ cart_total }}</h2>
+                <a href="{% url 'checkout' %}" class="primary-btn">Checkout</a>
+            </div>
+        {% else %}
+            <div class="empty-box">
+                Your cart is empty.
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

@@ -57,7 +57,14 @@
                             {% endif %}
                         </p>
 
-                        <a href="{% url 'category' product.category.id %}" class="secondary-btn small-btn">Open category</a>
+                        <div class="product-meta-line">
+                            <span>Volume: {{ product.volume|default:"Not specified" }}</span>
+                        </div>
+
+                        <div class="product-card-actions">
+                            <a href="{% url 'product' product.id %}" class="secondary-btn small-btn">View product</a>
+                            <a href="{% url 'add_to_cart' product.id %}" class="primary-btn small-btn">Buy</a>
+                        </div>
                     </div>
                 </article>
             {% empty %}

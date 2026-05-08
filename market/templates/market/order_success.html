@@ -1,0 +1,51 @@
+{% extends 'market/base.html' %}
+
+{% block content %}
+<section class="page-section">
+    <div class="container catalog-card">
+        <div class="section-top">
+            <span class="mini-label">PAYMENT STATUS</span>
+            <h1>Payment successful</h1>
+            <p>Your order has been created successfully.</p>
+        </div>
+
+        <div class="success-order-box">
+            <div class="success-order-meta">
+                <span><strong>Order ID:</strong> #{{ order.id }}</span>
+                <span><strong>Name:</strong> {{ order.full_name }}</span>
+                <span><strong>Total:</strong> ${{ order.total_price }}</span>
+                <span><strong>Date:</strong> {{ order.created_at|date:"d.m.Y H:i" }}</span>
+            </div>
+        </div>
+
+        <div class="product-grid">
+            {% for item in order.items.all %}
+                <article class="product-card">
+                    <div class="product-image-placeholder">
+                        {% if item.product.image %}
+                            <img src="{{ item.product.image.url }}" alt="{{ item.product_name }}" class="product-image">
+                        {% else %}
+                            <span>No image</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="product-card-content">
+                        <div class="product-card-top">
+                            <span class="product-category">{{ item.product.category.name }}</span>
+                            <span class="product-price">${{ item.unit_price }}</span>
+                        </div>
+
+                        <h3>{{ item.product_name }}</h3>
+                        <p>Quantity: {{ item.quantity }}</p>
+
+                        <div class="product-card-actions">
+                            <a href="{% url 'product' item.product.id %}" class="secondary-btn small-btn">View product</a>
+                            <a href="{% url 'purchase_history' %}" class="primary-btn small-btn">Purchase history</a>
+                        </div>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

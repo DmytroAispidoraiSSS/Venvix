@@ -27,18 +27,28 @@
                         </div>
 
                         <h3>{{ product.name }}</h3>
-                        <p>{{ product.description|default:"No description yet."|truncatechars:120 }}</p>
+
+                        <p>
+                            {% if product.description %}
+                                {{ product.description|truncatechars:120 }}
+                            {% else %}
+                                No description yet.
+                            {% endif %}
+                        </p>
 
                         <div class="product-meta-line">
                             <span>Volume: {{ product.volume|default:"Not specified" }}</span>
                         </div>
 
-                        <a href="{% url 'home' %}" class="secondary-btn small-btn">Back to home</a>
+                        <div class="product-card-actions">
+                            <a href="{% url 'product' product.id %}" class="secondary-btn small-btn">View product</a>
+                            <a href="{% url 'add_to_cart' product.id %}" class="primary-btn small-btn">Buy</a>
+                        </div>
                     </div>
                 </article>
             {% empty %}
                 <div class="empty-box">
-                    No products found in this category.
+                    No products found.
                 </div>
             {% endfor %}
         </div>
