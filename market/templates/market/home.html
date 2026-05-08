@@ -1,0 +1,24 @@
+{% extends 'market/base.html' %}
+
+{% block content %}
+<section class="hero-section">
+    <div class="container hero-inner">
+        <div class="hero-left">
+            <span class="mini-label">WELCOME TO VOLTRUSH</span>
+            <h1>{{ hero_title }}</h1>
+            <p>{{ hero_text }}</p>
+
+            <div class="hero-buttons">
+                <a href="{% url 'catalog' %}" class="primary-btn">Open catalog</a>
+                <a href="{% url 'about' %}" class="secondary-btn">About us</a>
+            </div>
+        </div>
+
+        <div class="hero-right">
+            <div class="energy-card energy-card-big"></div>
+            <div class="energy-card energy-card-small top"></div>
+            <div class="energy-card energy-card-small bottom"></div>
+        </div>
+    </div>
+</section>
+{% endblock %}

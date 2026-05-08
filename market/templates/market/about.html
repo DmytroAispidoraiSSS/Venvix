@@ -1,0 +1,13 @@
+{% extends 'market/base.html' %}
+
+{% block content %}
+<section class="page-section">
+    <div class="container page-card">
+        <span class="mini-label">ABOUT PAGE</span>
+        <h1>{{ about_title }}</h1>
+        <p>{{ about_text }}</p>
+
+        <a href="{% url 'home' %}" class="primary-btn">Back to home</a>
+    </div>
+</section>
+{% endblock %}
