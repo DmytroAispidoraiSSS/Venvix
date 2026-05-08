@@ -1,0 +1,37 @@
+{% extends 'market/base.html' %}
+
+{% block content %}
+<section class="page-section">
+    <div class="container catalog-card" style="max-width: 700px;">
+        <div class="section-top">
+            <span class="mini-label">REGISTER PAGE</span>
+            <h1>Register</h1>
+            <p>Create your account to purchase products.</p>
+        </div>
+
+        <div class="checkout-form-card">
+            <form method="post" class="checkout-form">
+                {% csrf_token %}
+
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" value="{{ form_values.username|default:'' }}" required>
+                {% if form_errors.username %}<div class="field-error">{{ form_errors.username }}</div>{% endif %}
+
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" value="{{ form_values.email|default:'' }}" required>
+                {% if form_errors.email %}<div class="field-error">{{ form_errors.email }}</div>{% endif %}
+
+                <label for="password1">Password</label>
+                <input type="password" id="password1" name="password1" required>
+                {% if form_errors.password1 %}<div class="field-error">{{ form_errors.password1 }}</div>{% endif %}
+
+                <label for="password2">Repeat password</label>
+                <input type="password" id="password2" name="password2" required>
+                {% if form_errors.password2 %}<div class="field-error">{{ form_errors.password2 }}</div>{% endif %}
+
+                <button type="submit" class="primary-btn">Register</button>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

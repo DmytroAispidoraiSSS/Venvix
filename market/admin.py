@@ -46,7 +46,7 @@ class OrderItemInline(admin.TabularInline):
 
 @admin.register(Order)
 class OrderAdmin(admin.ModelAdmin):
-    list_display = ("id", "full_name", "delivery_method", "total_price", "created_at")
+    list_display = ("id", "user", "full_name", "delivery_method", "total_price", "created_at")
     readonly_fields = ("created_at",)
     inlines = [OrderItemInline]
 

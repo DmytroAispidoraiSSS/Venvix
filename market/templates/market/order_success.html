@@ -11,20 +11,20 @@
 
         <div class="success-order-box">
             <div class="success-order-meta">
-    <span><strong>Order ID:</strong> #{{ order.id }}</span>
-    <span><strong>Name:</strong> {{ order.full_name }}</span>
-    <span><strong>Total:</strong> ${{ order.total_price }}</span>
-    <span><strong>Date:</strong> {{ order.created_at|date:"d.m.Y H:i" }}</span>
+                <span><strong>Order ID:</strong> #{{ order.id }}</span>
+                <span><strong>Name:</strong> {{ order.full_name }}</span>
+                <span><strong>Total:</strong> ${{ order.total_price }}</span>
+                <span><strong>Date:</strong> {{ order.created_at|date:"d.m.Y H:i" }}</span>
 
-    {% if order.delivery_method == "delivery" %}
-        <span><strong>Receiving method:</strong> Delivery by post</span>
-        <span><strong>City:</strong> {{ order.delivery_city }}</span>
-        <span><strong>Address:</strong> {{ order.delivery_address }}</span>
-    {% else %}
-        <span><strong>Receiving method:</strong> Pickup in store</span>
-        <span><strong>Store:</strong> {{ order.pickup_store }}</span>
-    {% endif %}
-</div>
+                {% if order.delivery_method == "delivery" %}
+                    <span><strong>Receiving method:</strong> Delivery by post</span>
+                    <span><strong>City:</strong> {{ order.delivery_city }}</span>
+                    <span><strong>Address:</strong> {{ order.delivery_address }}</span>
+                {% else %}
+                    <span><strong>Receiving method:</strong> Pickup in store</span>
+                    <span><strong>Store:</strong> {{ order.pickup_store }}</span>
+                {% endif %}
+            </div>
         </div>
 
         <div class="product-grid">

@@ -1,9 +1,12 @@
 from decimal import Decimal
 
+from django.contrib.auth import login
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.models import User
 from django.shortcuts import get_object_or_404
 from django.shortcuts import redirect
 from django.shortcuts import render
-
+from django.contrib.auth import logout
 from market.models import Category
 from market.models import Order
 from market.models import OrderItem
@@ -122,7 +125,7 @@ def product_page(request, product_id):
     has_already_reviewed = product.id in reviewed_products
     can_review = has_purchased_product and not has_already_reviewed
 
-    if request.method == "POST":
+    if request.method == "POST" and request.user.is_authenticated:
         author_name = request.POST.get("author_name", "").strip()
         review_text = request.POST.get("text", "").strip()
         rating_value = request.POST.get("rating", "").strip()
@@ -161,6 +164,7 @@ def product_page(request, product_id):
     return render(request, "market/product.html", context)
 
 
+@login_required
 def add_to_cart(request, product_id):
     product = get_object_or_404(Product, id=product_id)
 
@@ -176,6 +180,7 @@ def add_to_cart(request, product_id):
     return redirect("cart")
 
 
+@login_required
 def cart_page(request):
     cart = get_cart(request)
     items, total_price = get_cart_items_with_totals(cart)
@@ -190,6 +195,7 @@ def cart_page(request):
     return render(request, "market/cart.html", context)
 
 
+@login_required
 def update_cart_quantity(request, product_id, action):
     cart = get_cart(request)
     product_key = str(product_id)
@@ -206,6 +212,7 @@ def update_cart_quantity(request, product_id, action):
     return redirect("cart")
 
 
+@login_required
 def checkout_page(request):
     cart = get_cart(request)
     items, total_price = get_cart_items_with_totals(cart)
@@ -220,6 +227,7 @@ def checkout_page(request):
     return render(request, "market/checkout.html", context)
 
 
+@login_required
 def process_checkout(request):
     if request.method != "POST":
         return redirect("checkout")
@@ -256,6 +264,7 @@ def process_checkout(request):
     if delivery_method == "pickup":
         if not pickup_store:
             errors["pickup_store"] = "Choose a pickup store."
+
     if not card_number.isdigit() or len(card_number) != 16:
         errors["card_number"] = "Card number must contain exactly 16 digits."
 
@@ -275,18 +284,19 @@ def process_checkout(request):
             "form_errors": errors,
             "form_values": {
                 "full_name": full_name,
-                "card_number": request.POST.get("card_number", ""),
-                "expiry_date": expiry_date,
-                "cvv": cvv,
                 "delivery_method": delivery_method,
                 "delivery_city": delivery_city,
                 "delivery_address": delivery_address,
                 "pickup_store": pickup_store,
+                "card_number": request.POST.get("card_number", ""),
+                "expiry_date": expiry_date,
+                "cvv": cvv,
             },
         })
         return render(request, "market/checkout.html", context)
 
     order = Order.objects.create(
+        user=request.user,
         full_name=full_name,
         total_price=total_price,
         delivery_method=delivery_method,
@@ -310,7 +320,8 @@ def process_checkout(request):
         if item["product"].id not in purchased_product_ids:
             purchased_product_ids.append(item["product"].id)
 
-    paid_order_ids.append(order.id)
+    if order.id not in paid_order_ids:
+        paid_order_ids.append(order.id)
 
     request.session["purchased_product_ids"] = purchased_product_ids
     request.session["paid_order_ids"] = paid_order_ids
@@ -320,8 +331,13 @@ def process_checkout(request):
     return redirect("order_success", order_id=order.id)
 
 
+@login_required
 def order_success_page(request, order_id):
-    order = get_object_or_404(Order.objects.prefetch_related("items__product"), id=order_id)
+    order = get_object_or_404(
+        Order.objects.prefetch_related("items__product"),
+        id=order_id,
+        user=request.user,
+    )
 
     context = get_base_context(request)
     context.update({
@@ -332,9 +348,9 @@ def order_success_page(request, order_id):
     return render(request, "market/order_success.html", context)
 
 
+@login_required
 def purchase_history_page(request):
-    paid_order_ids = request.session.get("paid_order_ids", [])
-    orders = Order.objects.filter(id__in=paid_order_ids).prefetch_related("items__product").order_by("-created_at")
+    orders = Order.objects.filter(user=request.user).prefetch_related("items__product").order_by("-created_at")
 
     context = get_base_context(request)
     context.update({
@@ -343,6 +359,88 @@ def purchase_history_page(request):
         "orders": orders,
     })
     return render(request, "market/purchase_history.html", context)
+
+
+def register_page(request):
+    if request.user.is_authenticated:
+        return redirect("profile")
+
+    errors = {}
+    form_values = {}
+
+    if request.method == "POST":
+        username = request.POST.get("username", "").strip()
+        email = request.POST.get("email", "").strip()
+        password1 = request.POST.get("password1", "")
+        password2 = request.POST.get("password2", "")
+
+        form_values = {
+            "username": username,
+            "email": email,
+        }
+
+        if len(username) < 3:
+            errors["username"] = "Username must contain at least 3 characters."
+
+        if User.objects.filter(username=username).exists():
+            errors["username"] = "This username is already taken."
+
+        if email and User.objects.filter(email=email).exists():
+            errors["email"] = "This email is already used."
+
+        if len(password1) < 6:
+            errors["password1"] = "Password must contain at least 6 characters."
+
+        if password1 != password2:
+            errors["password2"] = "Passwords do not match."
+
+        if not errors:
+            user = User.objects.create_user(
+                username=username,
+                email=email,
+                password=password1,
+            )
+            login(request, user)
+            return redirect("profile")
+
+    context = get_base_context(request)
+    context.update({
+        "page_title": "Register",
+        "selected_category": None,
+        "form_errors": errors,
+        "form_values": form_values,
+    })
+    return render(request, "registration/register.html", context)
+
+
+@login_required
+def profile_page(request):
+    selected_user_id = request.GET.get("user")
+    users = None
+
+    if request.user.is_superuser:
+        users = User.objects.all().order_by("username")
+
+        if selected_user_id:
+            orders = Order.objects.filter(
+                user_id=selected_user_id
+            ).prefetch_related("items__product").order_by("-created_at")
+        else:
+            orders = Order.objects.none()
+    else:
+        orders = Order.objects.filter(
+            user=request.user
+        ).prefetch_related("items__product").order_by("-created_at")
+
+    context = get_base_context(request)
+    context.update({
+        "page_title": "Profile",
+        "selected_category": None,
+        "orders": orders,
+        "users": users,
+        "selected_user_id": selected_user_id,
+    })
+    return render(request, "market/profile.html", context)
 
 
 def subscribe_newsletter(request):
@@ -358,3 +456,15 @@ def subscribe_newsletter(request):
         request.session.modified = True
 
     return redirect(request.META.get("HTTP_REFERER", "home"))
+@login_required
+def logout_page(request):
+    if request.method == "POST":
+        logout(request)
+        return redirect("home")
+
+    context = get_base_context(request)
+    context.update({
+        "page_title": "Logout",
+        "selected_category": None,
+    })
+    return render(request, "registration/logout.html", context)

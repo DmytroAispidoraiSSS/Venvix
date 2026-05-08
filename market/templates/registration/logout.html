@@ -1,0 +1,24 @@
+{% extends 'market/base.html' %}
+
+{% block content %}
+<section class="page-section">
+    <div class="container catalog-card" style="max-width: 700px;">
+        <div class="section-top">
+            <span class="mini-label">LOGOUT PAGE</span>
+            <h1>Logout</h1>
+            <p>Are you sure you want to log out from your account?</p>
+        </div>
+
+        <div class="checkout-form-card">
+            <form method="post" class="checkout-form">
+                {% csrf_token %}
+                <button type="submit" class="primary-btn">Logout</button>
+            </form>
+
+            <div class="product-card-actions" style="margin-top: 16px;">
+                <a href="{% url 'profile' %}" class="secondary-btn small-btn">Back to profile</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

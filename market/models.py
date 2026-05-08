@@ -1,3 +1,4 @@
+from django.contrib.auth.models import User
 from django.db import models
 
 
@@ -49,6 +50,7 @@ class Subscriber(models.Model):
 
 
 class Order(models.Model):
+    user = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name="orders")
     full_name = models.CharField(max_length=255)
     total_price = models.DecimalField(max_digits=12, decimal_places=2)
     delivery_method = models.CharField(max_length=20, default="delivery")

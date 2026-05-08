@@ -1,0 +1,26 @@
+{% extends 'market/base.html' %}
+
+{% block content %}
+<section class="page-section">
+    <div class="container catalog-card" style="max-width: 700px;">
+        <div class="section-top">
+            <span class="mini-label">LOGIN PAGE</span>
+            <h1>Login</h1>
+            <p>Sign in to your account to continue shopping.</p>
+        </div>
+
+        <div class="checkout-form-card">
+            <form method="post" class="checkout-form">
+                {% csrf_token %}
+                {{ form.as_p }}
+                <button type="submit" class="primary-btn">Login</button>
+            </form>
+
+            <div class="product-card-actions" style="margin-top: 16px;">
+                <a href="{% url 'register' %}" class="secondary-btn small-btn">Register</a>
+                <a href="{% url 'password_reset' %}" class="secondary-btn small-btn">Forgot password?</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

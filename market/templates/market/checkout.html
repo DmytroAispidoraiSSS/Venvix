@@ -34,14 +34,12 @@
                         <div id="delivery-fields">
                             <label for="delivery_city">City</label>
                             <input type="text" id="delivery_city" name="delivery_city" value="{{ form_values.delivery_city|default:'' }}">
-
                             {% if form_errors.delivery_city %}
                                 <div class="field-error">{{ form_errors.delivery_city }}</div>
                             {% endif %}
 
                             <label for="delivery_address">Address</label>
                             <input type="text" id="delivery_address" name="delivery_address" value="{{ form_values.delivery_address|default:'' }}">
-
                             {% if form_errors.delivery_address %}
                                 <div class="field-error">{{ form_errors.delivery_address }}</div>
                             {% endif %}
@@ -55,7 +53,6 @@
                                 <option value="Lviv, Shevchenka 44" {% if form_values.pickup_store == "Lviv, Shevchenka 44" %}selected{% endif %}>Lviv, Shevchenka 44</option>
                                 <option value="Kyiv, Khreshchatyk 18" {% if form_values.pickup_store == "Kyiv, Khreshchatyk 18" %}selected{% endif %}>Kyiv, Khreshchatyk 18</option>
                             </select>
-
                             {% if form_errors.pickup_store %}
                                 <div class="field-error">{{ form_errors.pickup_store }}</div>
                             {% endif %}

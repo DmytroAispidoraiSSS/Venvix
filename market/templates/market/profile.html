@@ -1,0 +1,138 @@
+{% extends 'market/base.html' %}
+
+{% block content %}
+<section class="page-section">
+    <div class="container catalog-card">
+        <div class="section-top">
+            <span class="mini-label">PROFILE PAGE</span>
+            <h1>Personal account</h1>
+            <p>Here you can see profile information and orders.</p>
+        </div>
+
+        <div class="history-order-card">
+            <div class="history-order-items">
+                <div class="history-order-item">
+                    <div class="history-order-item-left">
+                        <strong>Username</strong>
+                    </div>
+                    <div class="history-order-item-right">
+                        {{ request.user.username }}
+                    </div>
+                </div>
+
+                <div class="history-order-item">
+                    <div class="history-order-item-left">
+                        <strong>Email</strong>
+                    </div>
+                    <div class="history-order-item-right">
+                        {% if request.user.email %}
+                            {{ request.user.email }}
+                        {% else %}
+                            Not specified
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="history-order-item">
+                    <div class="history-order-item-left">
+                        <strong>Status</strong>
+                    </div>
+                    <div class="history-order-item-right">
+                        {% if request.user.is_superuser %}
+                            Administrator
+                        {% else %}
+                            User
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="product-card-actions" style="margin-top: 18px;">
+                <a href="{% url 'purchase_history' %}" class="primary-btn small-btn">Purchase history</a>
+                <a href="{% url 'password_change' %}" class="secondary-btn small-btn">Change password</a>
+            </div>
+        </div>
+
+        <div class="section-top" style="margin-top: 28px;">
+            <h2>
+                {% if request.user.is_superuser %}
+                    Orders by selected user
+                {% else %}
+                    My Orders
+                {% endif %}
+            </h2>
+        </div>
+
+        {% if request.user.is_superuser %}
+            <div class="checkout-form-card" style="margin-bottom: 20px;">
+                <form method="get" class="checkout-form">
+                    <label for="user">Choose user</label>
+                    <select name="user" id="user" onchange="this.form.submit()">
+                        <option value="">Select a user</option>
+                        {% for user_item in users %}
+                            <option value="{{ user_item.id }}" {% if selected_user_id == user_item.id|stringformat:"s" %}selected{% endif %}>
+                                {{ user_item.username }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </form>
+            </div>
+        {% endif %}
+
+        {% if orders %}
+            <div class="history-orders-list">
+                {% for order in orders %}
+                    <div class="history-order-card">
+                        <div class="history-order-header">
+                            <div>
+                                <h3>Order #{{ order.id }}</h3>
+                                <p>{{ order.created_at|date:"d.m.Y H:i" }}</p>
+                            </div>
+
+                            <div class="history-order-total">
+                                ${{ order.total_price }}
+                            </div>
+                        </div>
+
+                        {% if request.user.is_superuser %}
+                            <div class="history-order-delivery">
+                                <p>
+                                    <strong>User:</strong>
+                                    {% if order.user %}
+                                        {{ order.user.username }}
+                                    {% else %}
+                                        Guest
+                                    {% endif %}
+                                </p>
+                            </div>
+                        {% endif %}
+
+                        <div class="history-order-items">
+                            {% for item in order.items.all %}
+                                <div class="history-order-item">
+                                    <div class="history-order-item-left">
+                                        <strong>{{ item.product_name }}</strong>
+                                        <span>× {{ item.quantity }}</span>
+                                    </div>
+
+                                    <div class="history-order-item-right">
+                                        ${{ item.unit_price }}
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-box">
+                {% if request.user.is_superuser %}
+                    Select a user to view their orders.
+                {% else %}
+                    You do not have any orders yet.
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
