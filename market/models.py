@@ -51,6 +51,10 @@ class Subscriber(models.Model):
 class Order(models.Model):
     full_name = models.CharField(max_length=255)
     total_price = models.DecimalField(max_digits=12, decimal_places=2)
+    delivery_method = models.CharField(max_length=20, default="delivery")
+    delivery_city = models.CharField(max_length=255, blank=True)
+    delivery_address = models.CharField(max_length=255, blank=True)
+    pickup_store = models.CharField(max_length=255, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):

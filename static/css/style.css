@@ -73,6 +73,7 @@ body {
     display: flex;
     gap: 10px;
     flex-wrap: wrap;
+    align-items: center;
 }
 
 .category-link {
@@ -83,6 +84,12 @@ body {
     background: rgba(255, 255, 255, 0.04);
     border: 1px solid rgba(112, 132, 255, 0.12);
     transition: 0.25s ease;
+    display: inline-block;
+    max-width: 180px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex-shrink: 1;
 }
 
 .category-link:hover,
@@ -288,12 +295,17 @@ body {
 }
 
 .product-category {
+    display: inline-block;
+    max-width: 140px;
     padding: 6px 10px;
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.05);
     border: 1px solid rgba(112, 132, 255, 0.14);
     color: #aebdff;
     font-size: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .product-price {
@@ -902,4 +914,92 @@ body {
 
 .history-order-item-left span {
     color: #9db1ff;
+}
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+span,
+a,
+strong,
+label,
+button,
+.product-category,
+.product-price,
+.product-card h3,
+.product-card p,
+.product-meta-line,
+.detail-value,
+.big-price,
+.product-detail-description,
+.review-card,
+.review-card p,
+.checkout-summary-row,
+.history-order-item,
+.history-order-item-left,
+.history-order-item-right {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.product-card,
+.product-card-content,
+.product-card-top,
+.product-meta-line,
+.product-detail-info,
+.product-detail-topline,
+.detail-box,
+.history-order-card,
+.history-order-item,
+.checkout-summary-card,
+.cart-item-content {
+    min-width: 0;
+}
+
+.product-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.product-card-top {
+    align-items: flex-start;
+}
+
+.product-price {
+    text-align: right;
+    max-width: 100%;
+}
+
+.product-card h3 {
+    line-height: 1.15;
+}
+
+.product-meta-line span,
+.detail-value,
+.product-category,
+.product-price {
+    display: block;
+    max-width: 100%;
+}
+
+.catalog-card h1,
+.page-card h1,
+.hero-left h1,
+.product-detail-info h1 {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    max-width: 100%;
+}
+
+@media (max-width: 768px) {
+    .product-grid {
+        grid-template-columns: 1fr;
+    }
+}
+.history-order-delivery {
+    margin-bottom: 16px;
+    color: #d7ddff;
+    line-height: 1.7;
 }

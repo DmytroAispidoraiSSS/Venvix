@@ -231,6 +231,10 @@ def process_checkout(request):
         return redirect("cart")
 
     full_name = request.POST.get("full_name", "").strip()
+    delivery_method = request.POST.get("delivery_method", "").strip()
+    delivery_city = request.POST.get("delivery_city", "").strip()
+    delivery_address = request.POST.get("delivery_address", "").strip()
+    pickup_store = request.POST.get("pickup_store", "").strip()
     card_number = request.POST.get("card_number", "").strip().replace(" ", "")
     expiry_date = request.POST.get("expiry_date", "").strip()
     cvv = request.POST.get("cvv", "").strip()
@@ -240,6 +244,18 @@ def process_checkout(request):
     if not full_name:
         errors["full_name"] = "Enter your full name."
 
+    if delivery_method not in ["delivery", "pickup"]:
+        errors["delivery_method"] = "Choose a delivery method."
+
+    if delivery_method == "delivery":
+        if not delivery_city:
+            errors["delivery_city"] = "Enter delivery city."
+        if not delivery_address:
+            errors["delivery_address"] = "Enter delivery address."
+
+    if delivery_method == "pickup":
+        if not pickup_store:
+            errors["pickup_store"] = "Choose a pickup store."
     if not card_number.isdigit() or len(card_number) != 16:
         errors["card_number"] = "Card number must contain exactly 16 digits."
 
@@ -262,6 +278,10 @@ def process_checkout(request):
                 "card_number": request.POST.get("card_number", ""),
                 "expiry_date": expiry_date,
                 "cvv": cvv,
+                "delivery_method": delivery_method,
+                "delivery_city": delivery_city,
+                "delivery_address": delivery_address,
+                "pickup_store": pickup_store,
             },
         })
         return render(request, "market/checkout.html", context)
@@ -269,6 +289,10 @@ def process_checkout(request):
     order = Order.objects.create(
         full_name=full_name,
         total_price=total_price,
+        delivery_method=delivery_method,
+        delivery_city=delivery_city,
+        delivery_address=delivery_address,
+        pickup_store=pickup_store,
     )
 
     purchased_product_ids = request.session.get("purchased_product_ids", [])

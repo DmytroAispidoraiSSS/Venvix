@@ -21,6 +21,46 @@
                             <div class="field-error">{{ form_errors.full_name }}</div>
                         {% endif %}
 
+                        <label for="delivery_method">Receiving method</label>
+                        <select id="delivery_method" name="delivery_method" required>
+                            <option value="">Choose method</option>
+                            <option value="delivery" {% if form_values.delivery_method == "delivery" %}selected{% endif %}>Delivery by post</option>
+                            <option value="pickup" {% if form_values.delivery_method == "pickup" %}selected{% endif %}>Pickup in store</option>
+                        </select>
+                        {% if form_errors.delivery_method %}
+                            <div class="field-error">{{ form_errors.delivery_method }}</div>
+                        {% endif %}
+
+                        <div id="delivery-fields">
+                            <label for="delivery_city">City</label>
+                            <input type="text" id="delivery_city" name="delivery_city" value="{{ form_values.delivery_city|default:'' }}">
+
+                            {% if form_errors.delivery_city %}
+                                <div class="field-error">{{ form_errors.delivery_city }}</div>
+                            {% endif %}
+
+                            <label for="delivery_address">Address</label>
+                            <input type="text" id="delivery_address" name="delivery_address" value="{{ form_values.delivery_address|default:'' }}">
+
+                            {% if form_errors.delivery_address %}
+                                <div class="field-error">{{ form_errors.delivery_address }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div id="pickup-fields">
+                            <label for="pickup_store">Pickup store</label>
+                            <select id="pickup_store" name="pickup_store">
+                                <option value="">Choose store</option>
+                                <option value="Lutsk, Soborna 12" {% if form_values.pickup_store == "Lutsk, Soborna 12" %}selected{% endif %}>Lutsk, Soborna 12</option>
+                                <option value="Lviv, Shevchenka 44" {% if form_values.pickup_store == "Lviv, Shevchenka 44" %}selected{% endif %}>Lviv, Shevchenka 44</option>
+                                <option value="Kyiv, Khreshchatyk 18" {% if form_values.pickup_store == "Kyiv, Khreshchatyk 18" %}selected{% endif %}>Kyiv, Khreshchatyk 18</option>
+                            </select>
+
+                            {% if form_errors.pickup_store %}
+                                <div class="field-error">{{ form_errors.pickup_store }}</div>
+                            {% endif %}
+                        </div>
+
                         <label for="card_number">Card number</label>
                         <input type="text" id="card_number" name="card_number" maxlength="19" placeholder="1111 2222 3333 4444" value="{{ form_values.card_number|default:'' }}" required>
                         {% if form_errors.card_number %}
@@ -71,6 +111,29 @@ document.addEventListener("DOMContentLoaded", function () {
     const cardInput = document.getElementById("card_number");
     const expiryInput = document.getElementById("expiry_date");
     const cvvInput = document.getElementById("cvv");
+    const deliveryMethod = document.getElementById("delivery_method");
+    const deliveryFields = document.getElementById("delivery-fields");
+    const pickupFields = document.getElementById("pickup-fields");
+
+    function toggleDeliveryFields() {
+        if (!deliveryMethod) return;
+
+        if (deliveryMethod.value === "delivery") {
+            deliveryFields.style.display = "block";
+            pickupFields.style.display = "none";
+        } else if (deliveryMethod.value === "pickup") {
+            deliveryFields.style.display = "none";
+            pickupFields.style.display = "block";
+        } else {
+            deliveryFields.style.display = "none";
+            pickupFields.style.display = "none";
+        }
+    }
+
+    if (deliveryMethod) {
+        deliveryMethod.addEventListener("change", toggleDeliveryFields);
+        toggleDeliveryFields();
+    }
 
     if (cardInput) {
         cardInput.addEventListener("input", function () {

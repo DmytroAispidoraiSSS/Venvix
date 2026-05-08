@@ -38,6 +38,16 @@
                                 </div>
                             {% endfor %}
                         </div>
+                    <div class="history-order-delivery">
+    {% if order.delivery_method == "delivery" %}
+        <p><strong>Receiving method:</strong> Delivery by post</p>
+        <p><strong>City:</strong> {{ order.delivery_city }}</p>
+        <p><strong>Address:</strong> {{ order.delivery_address }}</p>
+    {% else %}
+        <p><strong>Receiving method:</strong> Pickup in store</p>
+        <p><strong>Store:</strong> {{ order.pickup_store }}</p>
+    {% endif %}
+</div>
                     </div>
                 {% endfor %}
             </div>
